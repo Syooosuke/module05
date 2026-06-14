@@ -26,7 +26,8 @@ class NumericProcessor(DataProcessor):
         if isinstance(data, (int, float)):
             return True
         if isinstance(data, list):
-            return bool(data) and all(isinstance(item, (int, float)) for item in data)
+            return (bool(data)
+                    and all(isinstance(item, (int, float)) for item in data))
         return False
 
     def ingest(self, data: int | float | list[int | float]) -> None:

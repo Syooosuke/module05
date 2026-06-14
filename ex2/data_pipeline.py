@@ -26,7 +26,8 @@ class NumericProcessor(DataProcessor):
         if isinstance(data, (int, float)):
             return True
         if isinstance(data, list):
-            return bool(data) and all(isinstance(item, (int, float)) for item in data)
+            return (bool(data)
+                    and all(isinstance(item, (int, float)) for item in data))
         return False
 
     def ingest(self, data: int | float | list[int | float]) -> None:
@@ -94,9 +95,11 @@ class TextProcessor(DataProcessor):
             self._storage.append((self._rank_counter, data))
             self._rank_counter += 1
 
+
 class ExportPlugin(Protocol):
     def process_output(self, data: list[tuple[int, str]]) -> None:
         pass
+
 
 class CSVExportPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
@@ -105,6 +108,7 @@ class CSVExportPlugin:
         print("CSV Output:")
         values = [val for rank, val in data]
         print(", ".join(values))
+
 
 class JSONExportPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
@@ -115,6 +119,7 @@ class JSONExportPlugin:
         for rank, val in data:
             items.append(f'"item_{rank}": "{val}"')
         print("{" + ", ".join(items) + "}")
+
 
 class DataStream:
     def __init__(self) -> None:
@@ -133,7 +138,8 @@ class DataStream:
                     break
 
             if not handled:
-                print(f"DataStream error - Can't process element in stream: {item}")
+                print(f"DataStream error - "
+                      f"Can't process element in stream: {item}")
 
     def print_processors_stats(self) -> None:
         print("\n== Datastream statistics ==")
@@ -146,7 +152,8 @@ class DataStream:
             total = proc._rank_counter
             remaining = len(proc._storage)
             print(
-                f"{name}: total {total} items processed, remaining {remaining} on processor"
+                f"{name}: total {total} items processed,"
+                f" remaining {remaining} on processor"
             )
 
     def output_pipeline(self, nb: int, plugin: ExportPlugin) -> None:
@@ -160,6 +167,7 @@ class DataStream:
 
             if extracted:
                 plugin.process_output(extracted)
+
 
 if __name__ == "__main__":
     print("=== Code NExus Data Pipeline ===")
@@ -176,12 +184,16 @@ if __name__ == "__main__":
     stream.register_processor(log_proc)
 
     batch1: list[Any] = [
-        'Hello world',
-    [3.14, 1, 2.71],
-    [{'log_level': 'WARNING', 'log_message': 'Telnet access! Use ssh instead'},
-    {'log_level': 'INFO', 'log_message': 'User wil is connected'}],
-    42,
-    ['Hi', 'five']
+        "Hello world",
+        [3.14, 1, 2.71],
+        [
+            {"log_level": "WARNING",
+             "log_message": "Telnet access! Use ssh instead"},
+            {"log_level": "INFO",
+             "log_message": "User wil is connected"},
+        ],
+        42,
+        ["Hi", "five"],
     ]
     print(f"\nSend first batch of data on stream: {batch1}")
     stream.process_stream(batch1)
@@ -194,11 +206,15 @@ if __name__ == "__main__":
 
     batch2: list[Any] = [
         21,
-    ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
-    [{'log_level': 'ERROR', 'log_message': '500 server crash'},
-     {'log_level': 'NOTICE', 'log_message': 'Certificate expires in 10 days'}],
-     [32, 42, 64, 84, 128, 168],
-     'World hello'
+        ["I love AI", "LLMs are wonderful", "Stay healthy"],
+        [
+            {"log_level": "ERROR",
+             "log_message": "500 server crash"},
+            {"log_level": "NOTICE",
+             "log_message": "Certificate expires in 10 days"},
+        ],
+        [32, 42, 64, 84, 128, 168],
+        "World hello",
     ]
     print(f"\nSend another batch of data: {batch2}")
     stream.process_stream(batch2)

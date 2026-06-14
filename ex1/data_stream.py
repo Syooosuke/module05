@@ -26,7 +26,8 @@ class NumericProcessor(DataProcessor):
         if isinstance(data, (int, float)):
             return True
         if isinstance(data, list):
-            return bool(data) and all(isinstance(item, (int, float)) for item in data)
+            return (bool(data)
+                    and all(isinstance(item, (int, float)) for item in data))
         return False
 
     def ingest(self, data: int | float | list[int | float]) -> None:
@@ -112,7 +113,8 @@ class DataStream:
                     break
 
             if not handled:
-                print(f"DataStream error - Can't process element in stream: {item}")
+                print(f"DataStream error "
+                      f"- Can't process element in stream: {item}")
 
     def print_processors_stats(self) -> None:
         print("== Datastream statistics ==")
@@ -125,7 +127,8 @@ class DataStream:
             total = proc._rank_counter
             remaining = len(proc._storage)
             print(
-                f"{name}: total {total} items processed, remaining {remaining} on processor"
+                f"{name}: total {total} items processed, "
+                f"remaining {remaining} on processor"
             )
 
 
@@ -143,8 +146,10 @@ if __name__ == "__main__":
         "Hello world",
         [3.14, 1, 2.71],
         [
-            {"log_level": "WARNING", "log_message": "Telnet access! Use ssh instead"},
-            {"log_level": "INFO", "log_messsage": "User wil is connected"},
+            {"log_level": "WARNING",
+             "log_message": "Telnet access! Use ssh instead"},
+            {"log_level": "INFO",
+             "log_messsage": "User wil is connected"},
         ],
         42,
         ["Hi", "five"],
@@ -163,7 +168,8 @@ if __name__ == "__main__":
     stream.process_stream(batch)
     stream.print_processors_stats()
 
-    print("\nConsume some elements from the data processors: Numeric 3, Text 2, Log 1")
+    print("\nConsume some elements from the data processors:"
+          " Numeric 3, Text 2, Log 1")
 
     for _ in range(3):
         rank, val = num_proc.output()
