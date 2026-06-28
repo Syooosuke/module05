@@ -106,7 +106,7 @@ class CSVExportPlugin:
         if not data:
             return
         print("CSV Output:")
-        values = [val for rank, val in data]
+        values = [val for _, val in data]
         print(", ".join(values))
 
 
@@ -170,7 +170,7 @@ class DataStream:
 
 
 if __name__ == "__main__":
-    print("=== Code NExus Data Pipeline ===")
+    print("=== Code Nexus Data Pipeline ===")
     print("\nInitialize Data Stream")
     stream = DataStream()
     stream.print_processors_stats()
